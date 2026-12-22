@@ -1,0 +1,993 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta name="robots" content="noindex,nofollow">
+<title>会場名を押した時の開き方（検索画面）</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+:root{
+  color-scheme: light;
+  --ground:#eef2f5;
+  --surface:#ffffff;
+  --ink:#1d2730;
+  --ink-2:#5a6672;
+  --line:#d5dce3;
+  --line-soft:#e8edf1;
+  --link:#1f63c6;
+  --chip-bg:#e3f1fb;
+  --chip-line:#9ccbe8;
+  --chip-ink:#1b5e8c;
+  --chip-focus:#1b3f66;
+  --action:#d6702a;
+  --action-ink:#ffffff;
+  --well:#f3f5f7;
+  --hover:#e8ecf0;
+  --mark:#fff4d6;
+  --mark-line:#e9c46a;
+  --check:#1f63c6;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:auto}
+body{
+  background:var(--ground);color:var(--ink);
+  font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:14px;line-height:1.6;
+  padding-inline:16px;padding-block:28px 48px;
+}
+.pg-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.pg-tabs button{border:0;border-bottom:3px solid transparent;margin-bottom:-1px;background:transparent;font:inherit;font-size:15px;font-weight:700;padding:8px 16px;color:var(--ink-2);cursor:pointer}
+.pg-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.pg-tabs button:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+#order-pane{display:none}
+body.show-order{padding-block:8px}
+body.show-order .wrap{max-width:none;gap:8px}
+body.show-order .wrap>:not(.pg-tabs):not(#order-pane){display:none!important}
+body.show-order #order-pane{display:block;overflow:auto}
+#order-pane img{display:block;width:auto;height:auto;max-width:min(100%,1560px);max-height:calc(100dvh - 72px);margin:0 auto;cursor:zoom-in}
+#order-pane.big img{width:2700px;max-width:none;max-height:none;cursor:zoom-out}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:20px}
+header.intro{display:grid;gap:8px}
+.eyebrow{font-size:12px;letter-spacing:.08em;color:var(--ink-2);font-weight:500}
+h1{font-size:22px;margin:0;text-wrap:balance;font-weight:700}
+.lede{margin:0;color:var(--ink-2);max-width:65ch}
+.compare{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
+.compare-label{font-size:13px;font-weight:500}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:3px;gap:3px}
+.seg button{border:0;background:transparent;font:inherit;font-size:13px;padding:6px 12px;border-radius:6px;color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button:focus-visible,.icon-btn:focus-visible,.chip button:focus-visible,.field-icon:focus-visible,.btn:focus-visible,.toggle:focus-visible,.cb:focus-visible,.whole:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px 24px 26px;box-shadow:0 2px 10px rgba(29,39,48,.06);position:relative}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.card-head h2{font-size:17px;margin:0;display:flex;align-items:center;gap:6px}
+.card-head a{color:var(--link);font-size:13px;text-decoration:none}
+.search-row{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:8px;align-items:start}
+.field{position:relative;border:1px solid #9aa6b1;border-radius:6px;min-height:52px;display:flex;align-items:center;gap:8px;padding:6px 40px 6px 10px;background:var(--surface)}
+.field-icon{border:0;background:transparent;color:var(--ink-2);width:24px;height:24px;display:grid;place-items:center;cursor:pointer;flex:none;padding:0}
+.placeholder{color:#97a3ad}
+.chips{display:flex;flex-wrap:wrap;gap:6px;position:relative}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--chip-bg);border:1px solid var(--chip-line);color:var(--chip-ink);border-radius:999px;padding:2px 4px 2px 10px;font-size:13px;font-weight:700;max-width:100%}
+.chip button{border:0;background:transparent;color:var(--chip-ink);width:18px;height:18px;border-radius:50%;cursor:pointer;font-size:12px;line-height:1;display:grid;place-items:center;flex:none}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .pref{font-weight:700}
+.chip .sep{font-weight:400;opacity:.7}
+.chip .rest{font-weight:500}
+.chips .chip{position:relative;z-index:1}
+.chip.clickable{cursor:pointer}
+.chip.clickable:hover{border-color:var(--chip-ink)}
+.clear-all{position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:1}
+.icon-btn{border:0;background:transparent;width:28px;height:28px;border-radius:50%;cursor:pointer;color:var(--ink-2);display:grid;place-items:center;font-size:16px}
+.field .free{flex:1 1 auto;min-width:100px;border:0;outline:0;background:transparent;font:inherit;color:var(--ink);padding:6px 2px}
+.field .free::placeholder{color:#97a3ad}
+.btn{border:0;border-radius:6px;font:inherit;font-weight:700;cursor:pointer}
+.btn-action{background:var(--action);color:var(--action-ink);min-height:52px;font-size:16px;width:100%}
+.btn-ghost{background:var(--surface);border:1px solid var(--line);color:var(--ink);min-width:120px;height:40px}
+.btn-decide{background:var(--action);color:var(--action-ink);min-width:120px;height:40px}
+
+.panel{position:absolute;left:24px;top:calc(100% - 10px);width:min(640px,calc(100% - 48px));background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(29,39,48,.16);z-index:20;display:flex;flex-direction:column;max-height:640px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line-soft)}
+.panel-head h3{margin:0;font-size:17px;font-weight:700}
+.panel-body{overflow:auto;padding:4px 18px 8px;flex:1 1 auto;min-height:0;max-height:380px}
+.whole{display:block;padding:10px 6px;color:var(--link);text-decoration:none;font-size:14px;border-bottom:1px solid var(--line-soft);border-radius:4px;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit;cursor:pointer}
+.count{color:var(--ink-2);font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.pref{border-bottom:1px solid var(--line-soft)}
+.pref-row{display:flex;align-items:center;min-height:52px;gap:2px;padding-inline:4px}
+.row-label{display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-width:0;padding:6px 0}
+.pref-row .row-label{flex:none;padding-right:8px}
+.pref-row{border-radius:6px}
+.mid-row .row-label{border-radius:4px;padding-inline:6px}
+
+@media (hover:hover){.pref-row:hover,.mid-row .row-label:hover{background:var(--hover)}.pref-name .name:hover,.row-label .name:hover{color:var(--link)}}
+.pref-row .cb-only{display:flex;align-items:center;padding:6px 10px 6px 0;cursor:pointer}
+.pref-name{flex:1;display:flex;align-items:center;gap:8px;min-height:48px;border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;text-align:left;padding:0 6px 0 0}
+.pref-name .name{font-weight:700;font-size:15px}
+.pref-chev{border:0;background:transparent;width:40px;min-height:48px;cursor:pointer;color:var(--ink-2);display:grid;place-items:center;flex:none}
+.pref-chev svg{transition:transform .15s}
+.pref-chev[aria-expanded="true"] svg{transform:rotate(180deg)}
+.mid-chev{min-height:36px;width:36px}
+.row-label .name{font-weight:700;font-size:15px}
+.toggle{border:0;background:transparent;width:32px;height:32px;border-radius:6px;cursor:pointer;color:var(--ink-2);display:grid;place-items:center;flex:none}
+.pref-row .toggle{flex:1;width:auto;height:48px;display:flex;justify-content:flex-end;padding-right:6px}
+.toggle svg{transition:transform .15s}
+.toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+.pref-inner{padding:0 4px 14px 30px;display:grid;gap:6px}
+.sub-h{font-size:12px;color:var(--ink-2);font-weight:700;margin-top:6px}
+.or{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:12px}
+.or::before,.or::after{content:"";height:1px;background:var(--line-soft);flex:1}
+.mid-row{display:flex;align-items:center;gap:2px}
+.mid-row .row-label .name{font-weight:400;font-size:14px}
+.smalls{background:var(--well);border-radius:6px;padding:8px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;margin:0 0 4px 24px}
+.smalls .row-label .name{font-weight:400;font-size:13px}
+.cb{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:1.5px solid #9aa6b1;border-radius:4px;background:var(--surface);display:grid;place-items:center;flex:none;margin:0;cursor:pointer}
+.cb:checked{background:var(--check);border-color:var(--check)}
+.cb:checked::after{content:"";width:9px;height:5px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:translateY(-1px) rotate(-45deg)}
+.cb:indeterminate{background:var(--check);border-color:var(--check)}
+.cb:indeterminate::after{content:"";width:9px;height:2px;background:#fff}
+.is-on .name{color:var(--link)}
+.panel-foot{display:flex;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line-soft)}
+
+.panel-tools{display:flex;justify-content:flex-end;padding:6px 18px 0}
+.clear-link{border:0;background:transparent;color:var(--link);font:inherit;font-size:13px;padding:6px 0;cursor:pointer}
+.clear-link:hover{text-decoration:underline}
+@media (max-width:720px){.panel-foot .btn-decide{flex:1}}
+
+@media (max-width:720px){.sheet-search{order:1}.panel-tools{order:2}.panel-head{order:3}.panel-body{order:4}.panel-foot{order:5}}
+.sp-view .phone .sheet-search{order:1}.sp-view .phone .panel-tools{order:2}.sp-view .phone .panel-head{order:3}.sp-view .phone .panel-body{order:4}.sp-view .phone .panel-foot{order:5}
+.sp-view .phone .panel-foot .btn-decide{flex:1}
+
+.diff{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.diff-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:8px;align-content:start}
+.diff-card h3{margin:0;font-size:14px}
+.diff-card p{margin:0;color:var(--ink-2);font-size:13px}
+.diff-card.after{border-color:var(--mark-line);background:var(--mark)}
+.sample{display:flex;flex-wrap:wrap;gap:6px}
+.notes{font-size:12px;color:var(--ink-2);display:grid;gap:4px;margin:0;padding-left:1.2em}
+
+@media (max-width:720px){
+  .search-row{grid-template-columns:1fr}
+  .panel-body{max-height:none}
+  .panel{left:0;right:0;width:100%;top:auto;position:fixed;bottom:0;height:94svh;max-height:none;border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .diff{grid-template-columns:1fr}
+  .smalls{grid-template-columns:1fr}
+  .card{padding:18px 16px 20px}
+}
+
+.phone{display:none}
+.sp-view .phone{display:block;width:390px;height:780px;margin:0 auto;border:10px solid #1d2730;border-radius:36px;overflow:hidden;background:var(--ground);transform:translateZ(0);position:relative}
+.sp-view .phone-screen{height:100%;overflow:auto;padding:14px 12px 24px;display:grid;gap:12px;align-content:start}
+.sp-view .phone .search-row{grid-template-columns:1fr}
+.sp-view .phone .panel{left:0;right:0;width:100%;top:auto;position:fixed;bottom:0;height:94%;max-height:none;border-radius:12px 12px 0 0}
+.sp-view .phone .smalls{grid-template-columns:1fr}
+.sp-view .phone .panel-body{max-height:none}
+.sp-view .phone .card{padding:18px 16px 20px}
+.result-h{font-size:14px;font-weight:700;margin:4px 2px 0}
+.browser{border:1px solid #c9d0d6;border-radius:10px;background:var(--ground);box-shadow:0 2px 10px rgba(29,39,48,.08)}
+.browser-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#e3e7eb;border-bottom:1px solid #c9d0d6;border-radius:10px 10px 0 0}
+.browser-bar .dot{width:11px;height:11px;border-radius:50%;background:#c3c9cf}
+.browser-bar .url{margin-left:12px;flex:1;max-width:420px;background:#fff;border-radius:6px;padding:4px 12px;font-size:12px;color:#5b6670}
+.browser-screen{padding:20px 24px 28px;display:grid;gap:14px;min-height:720px;align-content:start}
+.result-list{display:grid;gap:12px}
+.result-list .result-card{grid-template-columns:160px 1fr}
+.result-list .result-card .ph{height:100px}
+.sp-view .browser{display:none}
+
+.browser-screen{padding:0;display:block;min-height:0;background:#fff;border-radius:0 0 10px 10px;overflow:hidden}
+.k-top{display:flex;justify-content:space-between;background:#4fa3e3;color:#fff;font-size:12px;padding:5px 24px}
+.k-head{display:flex;align-items:flex-end;gap:16px;padding:8px 24px 0;border-bottom:2px solid #4fa3e3;background:#fff}
+.k-logo{display:flex;align-items:center;gap:8px;padding-bottom:10px;margin-right:12px;flex:none;white-space:nowrap}
+.k-logo b{display:block;font-size:22px;letter-spacing:.02em;color:#1d2730;line-height:1.1}
+.k-logo small{display:block;font-size:11px;font-weight:700;color:#1f8fd8}
+.k-tabs{display:flex;flex:none}
+.k-tabs span{display:grid;place-items:center;text-align:center;font-size:12.5px;line-height:1.35;color:#5a6672;width:96px;height:58px;border:1px solid #d5dce3;border-bottom:0;margin-right:-1px;background:#fff}
+.k-tabs span.on{color:#1d2730;font-weight:700;font-size:14px;height:68px;border:2px solid #4fa3e3;border-bottom:0;width:116px}
+.k-links{margin-left:auto;display:flex;align-items:center;gap:18px;padding-bottom:12px;font-size:13px;white-space:nowrap;flex:none}
+.k-links a{color:#1f63c6;font-weight:700;line-height:1.3}
+.k-links .fav{display:grid;justify-items:center;font-size:18px;line-height:1}
+.k-links .fav small{font-size:10px;color:#5a6672}
+.k-crumb{font-size:12px;color:#5a6672;padding:8px 24px;background:#fff}
+.k-hero{background:linear-gradient(#bfdcf4,#eef6fc 70%,#fff);padding:26px 24px 30px}
+.k-h1{font-size:30px;font-weight:700;color:#17365a;margin:0 0 22px}
+.k-hero .card{border-radius:14px;border-color:#e3e8ed;box-shadow:0 2px 12px rgba(23,54,90,.08)}
+.card-foot{display:flex;align-items:center;gap:10px;margin-top:12px}
+.k-pills{display:flex;gap:8px}
+.k-pills span{border:1px solid #c9d0d6;border-radius:999px;padding:5px 14px;color:#1f4e8c;font-size:13px;font-weight:500;background:#fff}
+.k-pills span::after{content:" ⌄";font-size:11px}
+.k-filter{display:none;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.k-filter i{font-style:normal;width:34px;height:34px;border:1.5px solid #4fa3e3;border-radius:50%;display:grid;place-items:center;color:#4fa3e3;font-size:14px}
+.k-count{margin-left:auto;color:#5a6672;font-size:13px;margin-right:60px}
+.k-count b{font-size:20px;color:#1d2730;margin:0 2px}
+.k-no1{margin-top:26px}
+.k-no1-top{display:flex;align-items:baseline;gap:6px;color:#8a6a2a}
+.k-no1-top .medal{font-size:22px}.k-no1-top .lbl{font-size:13px;font-weight:700}.k-no1-top .big{font-size:30px;font-weight:700;margin-right:12px}
+.k-no1-sub{font-size:13px;margin:4px 0 12px}
+.k-no1-sub span{color:#5a6672}
+.k-feats{display:flex;flex-wrap:wrap;gap:8px 28px;border-top:1px solid #d5dce3;padding-top:12px;font-size:13.5px;font-weight:700;color:#17365a}
+.k-feats b{font-size:20px}
+.k-main{display:grid;grid-template-columns:1fr 240px;gap:24px;padding:20px 24px 28px}
+.k-rec-h{font-size:20px;font-weight:700;margin:0 0 12px}
+.k-rec-h span{color:#a03a1c;font-size:13px;letter-spacing:.04em;margin-right:12px}
+.k-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.k-vcard{display:grid;grid-template-columns:44% 1fr;border:1px solid #e3e8ed;border-radius:6px;overflow:hidden;background:#fff}
+.k-vcard .ph{min-height:120px;background:linear-gradient(135deg,#c9d6e2,#e6ecf2)}
+.k-vcard .ph.p2{background:linear-gradient(135deg,#d9cfc2,#eee8df)}
+.k-vcard .tx{padding:14px 14px;display:grid;gap:4px;align-content:center;font-size:12.5px;color:#3b4652}
+.k-vcard .tx b{font-size:14px;color:#1d2730}
+.k-vcard .loc{color:#1d2730}
+.k-vcard .loc::before{content:"⌖ ";color:#1f8fd8}
+.k-pr .h{background:#2f6aa3;color:#fff;font-weight:700;padding:8px 12px;font-size:14px}
+.k-pr .h i{font-style:normal;border:1px solid #fff;font-size:11px;padding:0 4px;margin-left:4px}
+.k-pr .ph{height:120px;background:linear-gradient(135deg,#f0d9b5,#f7ecda);border:1px solid #e3e8ed;border-top:0}
+.k-pr b{display:block;font-size:13px;padding:8px 4px}
+
+.sp-view .phone-screen{padding:0;display:block;background:#fff}
+.s-top1{font-size:11px;padding:4px 12px;background:#fff}
+.s-top2{font-size:9px;color:#fff;background:#4fa3e3;padding:1px 12px}
+.s-links{display:flex;justify-content:flex-end;gap:10px;font-size:11px;font-weight:700;padding:6px 12px 0}
+.s-links a{color:#1f63c6}
+.s-head{display:flex;align-items:center;justify-content:space-between;padding:0 12px 6px}
+.s-head .k-logo{padding:0}.s-head .k-logo b{font-size:19px}
+.s-icons{display:flex;gap:14px;font-size:20px}
+.s-icons span{display:grid;justify-items:center;line-height:1}
+.s-icons small{font-size:8px;color:#5a6672;margin-top:2px}
+.s-tabs{border-bottom:2px solid #4fa3e3;padding:0 6px}
+.s-tabs span{width:auto;flex:1;height:44px;font-size:10px}
+.s-tabs span.on{width:auto;height:46px;font-size:10.5px}
+.phone .k-crumb{font-size:10px;padding:6px 12px}
+.phone .k-hero{padding:16px 14px 20px}
+.phone .k-h1{font-size:19px;margin-bottom:14px}
+.sp-view .phone .card{display:flex;flex-direction:column;gap:10px;padding:16px 14px 18px}
+.sp-view .phone .card .card-head{margin:0}
+.sp-view .phone .search-row{display:contents}
+.sp-view .phone .field{order:1}.sp-view .phone .card-foot{order:2;margin:0}.sp-view .phone #search-btn{order:3}
+.sp-view .phone .k-pills{display:none}.sp-view .phone .k-filter{display:flex}.sp-view .phone .k-count{margin-right:0}
+.phone .k-no1-top .big{font-size:22px}.phone .k-no1-sub{font-size:11px}
+.phone .k-feats{display:grid;gap:4px;font-size:12px}
+.phone .k-rec{padding:18px 14px}
+.phone .k-cards{grid-template-columns:1fr}
+
+.result-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;grid-template-columns:96px 1fr;gap:10px}
+.result-card .ph{height:72px;border-radius:6px;background:#dfe5ea}
+.result-card .ln{height:10px;border-radius:5px;background:#e6ebef;margin:6px 0}
+.result-card .ln.s{width:60%}
+.verify{display:grid;gap:12px}
+.verify h2{font-size:17px;margin:8px 0 0}
+.verify .lead{margin:0;color:var(--ink-2);font-size:13px}
+.vgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.vcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.vcard h3{margin:0;font-size:15px}
+.vcard .how{margin:0;font-size:12.5px;color:var(--ink-2)}
+.branch{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:baseline;font-size:13.5px}
+.branch .if{background:var(--well);border-radius:6px;padding:2px 8px;font-weight:700;white-space:nowrap}
+.branch .then::before{content:"→ ";color:var(--ink-2)}
+.vfoot{font-size:12px;color:var(--ink-2);margin:0;padding-left:1.2em;display:grid;gap:4px}
+@media (max-width:720px){.vgrid{grid-template-columns:1fr}}
+.asks{margin:0;padding-left:1.4em;display:grid;gap:8px;font-size:13.5px}
+.asks b{font-weight:700}
+.suggest-row{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:transparent;border-bottom:1px solid var(--line-soft);padding:10px 6px;font:inherit;text-align:left;cursor:pointer;border-radius:4px}
+.suggest-row:hover,.suggest-row.is-active{background:var(--well)}
+.suggest-row .s-go{color:var(--ink-2);font-size:18px;margin-left:8px;line-height:1}
+.suggest-row .s-pref{margin-left:auto}
+.suggest-back{display:block;width:100%;border:0;background:transparent;color:var(--link);font:inherit;font-size:13px;padding:10px 6px;text-align:center;cursor:pointer}
+.suggest-row .s-left{display:flex;align-items:center;gap:10px;min-width:0}
+.suggest-row .s-left svg{color:#97a3ad;flex:none}
+.suggest-row .s-name{font-weight:400;font-size:14px}
+.suggest-row .s-name b{font-weight:700}
+.suggest-row .s-pref{color:var(--ink-2);font-size:12.5px}
+
+.panel.suggesting .panel-head,.panel.suggesting .panel-tools{display:none} 
+.sheet-search{display:none;padding:10px 18px;border-bottom:1px solid var(--line-soft)}
+.sheet-search .free{width:100%;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);outline:0}
+.sheet-search .free:focus{border-color:var(--link)}
+@media (max-width:720px){.sheet-search{display:block}}
+
+.sheet-field{display:flex;align-items:center;gap:8px;height:48px;border:1px solid #9aa6b1;border-radius:6px;padding:0 8px 0 12px;color:var(--ink-2);background:var(--surface)}
+.sheet-field:focus-within{border-color:var(--link)}
+.sheet-chips{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none}
+.sheet-chips::-webkit-scrollbar{display:none}
+.sheet-chips .chip{flex:none}
+.sheet-search .sheet-chips .free{border:0;padding:6px 2px;border-radius:0;flex:1 0 50%;min-width:50%;font-size:16px}
+.sheet-clear{border:0;background:#c9d0d6;color:#fff;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;cursor:pointer;flex:none}
+
+.scrim{display:none}
+@media (max-width:720px){.scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:19}.panel::before{content:"";display:block;width:100px;height:8px;border-radius:999px;background:#c9d0d6;margin:16px auto 0;flex:none}}
+.sp-view .phone .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:19}
+.sp-view .phone .panel::before{content:"";display:block;width:100px;height:8px;border-radius:999px;background:#c9d0d6;margin:16px auto 0;flex:none}
+.sp-view .phone .sheet-search{display:block}
+.sheet-close{display:flex;justify-content:flex-end;height:36px;align-items:flex-start}
+.sheet-close button{border:0;background:transparent;color:var(--ink);cursor:pointer;width:36px;height:36px;margin:-10px -10px 0 0;display:grid;place-items:center;padding:0;border-radius:50%}
+.sheet-close button:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+.sp-view .phone .sheet-search{padding-top:6px}.sp-view .phone #close-panel{display:none}
+@media (max-width:720px){.sheet-search{padding-top:6px}#close-panel{display:none}}
+
+#field-chips{flex-wrap:nowrap;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}
+#field-chips::-webkit-scrollbar{display:none}
+#field-chips .chip{flex:none}
+#field-chips:not(:empty)+.free{flex:1 0 40%;min-width:0}
+.sheet-field{position:relative}
+.can-drag{cursor:grab;user-select:none;-webkit-user-select:none}.can-drag.dragging{cursor:grabbing}
+.slider{position:absolute;bottom:2px;height:4px;border-radius:2px;background:rgba(29,39,48,.45);opacity:0;transition:opacity .4s;pointer-events:none}
+.slider.on{opacity:1;transition:none}
+
+.slider.pc{bottom:1px;height:6px;border-radius:3px;background:#d4d4d8;transition:none;touch-action:none}
+.slider.pc.on{pointer-events:auto;cursor:grab}.slider.pc.on:active{cursor:grabbing}
+.slider.pc::before{content:"";position:absolute;inset:-5px 0 -1px}
+.suggest-empty{color:var(--ink-2);font-size:13px;padding:10px 6px;margin:0}
+.folds{display:grid;gap:8px}
+.folds details{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
+.folds summary{cursor:pointer;font-weight:700;font-size:14px}
+.folds ul{margin:8px 0 2px;padding-left:1.2em;display:grid;gap:4px;font-size:13.5px}
+.folds p{margin:10px 0 2px;font-size:13px;font-weight:700;color:var(--ink-2)}
+.folds p:first-child{margin-top:4px}
+
+
+.nav-back{border:0;background:transparent;width:32px;height:28px;border-radius:6px;font-size:20px;line-height:1;color:var(--ink);cursor:pointer;margin-left:8px;padding:0}
+.nav-back:disabled{color:#b4bcc4;cursor:default}
+.nav-back:not(:disabled):hover{background:#cfd5db}
+.browser-bar .nav-back + .url{margin-left:4px}
+.det img{display:block;width:100%;height:auto}
+.browser .det{border-radius:0 0 10px 10px;overflow:hidden;background:#fff}
+.show-det .browser-screen{display:none}
+.phone .det{position:absolute;inset:0;z-index:30;background:#fff;display:flex;flex-direction:column}
+.phone .det-scroll{flex:1;min-height:0;overflow:auto}
+.det-bar{flex:none;height:52px;display:flex;align-items:center;gap:8px;padding:0 16px 4px;background:#eef1f4;border-top:1px solid #c9d0d6;font-size:12px;color:#5b6670}
+.det-bar .nav-back{width:44px;height:44px;margin:0;font-size:24px}
+a.suggest-row{color:inherit;text-decoration:none;box-sizing:border-box}
+
+
+.pg-tabs,#order-pane,.folds,.intro h1,#view-label,.seg[aria-labelledby="view-label"],.browser-bar{display:none!important}
+body{padding:0;margin:0}
+.wrap{max-width:none;width:auto;margin:0;padding:0;display:block}
+header.intro{display:block;position:sticky;top:0;z-index:50;background:#1d2730;padding:6px 24px}
+.compare{margin:0}#open-label{margin:0!important;color:#fff}
+.browser :is(.k-top,.k-head,.k-crumb,.k-hero,.k-main),header.intro{padding-left:max(24px,calc((100% - 1200px)/2))!important;padding-right:max(24px,calc((100% - 1200px)/2))!important}
+.browser{border:0;border-radius:0;box-shadow:none}.browser-screen{border-radius:0}
+
+@media (max-width:720px){
+html,body{height:100%;overflow:hidden}
+.wrap{height:100dvh;display:flex;flex-direction:column;gap:0}
+header.intro{flex:none;padding:6px 12px!important}
+.compare{flex-wrap:nowrap}#open-label{font-size:11px;white-space:nowrap}.compare .seg button{font-size:12px;padding:7px 9px;white-space:nowrap}
+.sp-view .phone{flex:1;min-height:0;width:100%;height:auto;border:0;border-radius:0}
+.phone input{font-size:16px!important}
+}
+</style>
+
+<div class="wrap">
+  <div class="pg-tabs" role="tablist">
+    <button type="button" role="tab" id="tab-screen" aria-selected="true">画面</button>
+    <button type="button" role="tab" id="tab-order" aria-selected="false" aria-controls="order-pane">候補の並び</button>
+  </div>
+  <div id="order-pane" role="tabpanel" aria-labelledby="tab-order"></div>
+  <header class="intro">
+    <h1>大エリアの中なら、県をまたいでエリアを選べる</h1>
+    <div class="compare">
+      <span class="compare-label" id="view-label">画面</span>
+      <div class="seg" role="group" aria-labelledby="view-label">
+        <button type="button" id="view-pc" aria-pressed="true">PC</button>
+        <button type="button" id="view-sp" aria-pressed="false">SP</button>
+      </div>
+      <span class="compare-label" id="open-label" style="margin-left:14px">会場名を押した時</span>
+      <div class="seg" role="group" aria-labelledby="open-label">
+        <button type="button" id="open-new" aria-pressed="true">別タブで開く</button>
+        <button type="button" id="open-same" aria-pressed="false">同じタブで開く</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="browser" id="browser" aria-label="PCの画面">
+    <div class="browser-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><button type="button" class="nav-back" id="back-pc" aria-label="前のページに戻る" disabled>←</button><span class="url" id="url-pc">kaijosearch.com/region/1</span></div>
+    <div class="det" id="det-pc" hidden><img alt=""></div>
+    <div class="browser-screen" id="browser-screen">
+     <div class="k-top"><span>【関東】宴会場・パーティー会場</span><span class="r">パーティー会場検索サイト　　サイトの使い方　　便利でお得な理由</span></div>
+     <div class="k-head"><div class="k-logo"><svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1C8.2 1 1 8 1 16.6 1 28 17 39 17 39s16-11 16-22.4C33 8 25.8 1 17 1z" fill="#1f8fd8"/><circle cx="17" cy="16" r="9" fill="#fff"/><circle cx="17" cy="16" r="5.5" fill="none" stroke="#1f8fd8" stroke-width="3"/><path d="m21 20 5 5" stroke="#1f8fd8" stroke-width="3" stroke-linecap="round"/></svg><div><b>会場ベストサーチ</b><small>宴会場・パーティー会場</small></div></div>
+      <nav class="k-tabs"><span class="on">宴会<br>パーティー</span><span>会議室<br>ホール</span><span>レンタル<br>スペース</span><span>宿泊付会議<br>オフサイト</span><span>結婚式<br>二次会</span></nav>
+      <div class="k-links"><span class="fav">♡<small>問合せリスト</small></span><a>会員登録<br>／ログイン</a><a>施設ログイン</a></div></div>
+     <div class="k-crumb">パーティー会場　›　関東のパーティー会場</div>
+     <div class="k-hero"><h1 class="k-h1">関東のパーティー会場</h1>
+  <section class="card" aria-label="関東エリアで検索">
+    <div class="card-head">
+      <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>関東エリアで検索</h2>
+      <a href="#" onclick="return false">全国検索へ</a>
+    </div>
+    <div class="search-row">
+      <div class="field" id="field">
+        <button type="button" class="field-icon" id="open-panel" aria-label="エリアを選択" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        <div class="chips" id="field-chips"></div>
+        <input class="free" id="free-word" type="text" placeholder="エリア・キーワード・駅名 など" aria-label="エリア・キーワード・駅名 など">
+        <button type="button" class="sheet-clear clear-all" id="field-clear" aria-label="エリア選択をすべてクリア" hidden>✕</button>
+      </div>
+      <button type="button" class="btn btn-action" id="search-btn">検索する</button>
+    </div>
+    <div class="card-foot"><div class="k-pills"><span>会場タイプ</span><span>料金</span><span>人数</span><span>利用目的</span></div><span class="k-filter"><i>☰</i>絞り込み</span><span class="k-count">該当 <b>1,173</b> 件</span></div>
+
+    <div class="scrim" id="scrim" hidden></div>
+    <div class="panel" id="panel" role="dialog" aria-label="エリアを選択" hidden>
+      <div class="sheet-search" id="sheet-search">
+        <div class="sheet-close"><button type="button" id="close-sheet" aria-label="閉じる"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M3 3 21 21M21 3 3 21"/></svg></button></div>
+        <div class="sheet-field">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <div class="sheet-chips" id="sheet-chips"></div>
+          <button type="button" class="sheet-clear" id="sheet-clear" aria-label="選んだエリアをすべて外す" hidden>✕</button>
+        </div>
+      </div>
+      
+      <div class="panel-head">
+        <h3>関東 <span class="count">(1,158)</span></h3>
+        <button type="button" class="icon-btn" id="close-panel" aria-label="閉じる">✕</button>
+      </div>
+      <div class="panel-tools"><button type="button" class="clear-link" id="clear-link">エリア選択をクリア</button></div>
+      <div class="panel-body" id="panel-body"></div>
+      <div class="panel-foot">
+        <button type="button" class="btn btn-decide" id="decide">決定する</button>
+      </div>
+    </div>
+  </section>
+      <div class="k-no1"><div class="k-no1-top"><span class="medal">🏆</span><span class="lbl">掲載数</span><span class="big">No.1</span><span class="lbl">利用者数</span><span class="big">No.1</span></div>
+      <div class="k-no1-sub">会員数<b>10万人</b>　累計問合数<b>47万件</b>　<span>※2026年9月時点</span></div>
+      <div class="k-feats"><span>企業・団体・大学等のあらゆる利用に</span><span>最大<b>2500</b>名まで</span><span>プロジェクターが使える</span></div></div>
+     </div>
+     <div class="k-main"><div class="k-rec"><p class="k-rec-h"><span>RECOMMEND</span>パーティー会場</p><div class="k-cards"><div class="k-vcard"><div class="ph"></div><div class="tx"><b>IWAI OMOTESANDO</b><span class="loc">青山・表参道・原宿</span><span>立食 〜120名</span><span>着席 〜80名</span></div></div><div class="k-vcard"><div class="ph p2"></div><div class="tx"><b>Le chic unjour【ラシック アンジュール銀座】</b><span class="loc">銀座・日比谷・有楽町</span><span>立食 〜180名</span><span>着席 〜90名</span></div></div></div></div>
+      <aside class="k-pr"><div class="h">注目のプラン <i>PR</i></div><div class="ph"></div><b>グレースバリ横浜西口店 バハマール</b></aside></div>
+    </div>
+  </div>
+
+  <div class="phone" id="phone" aria-label="SPの画面"><div class="det" id="det-sp" hidden><div class="det-scroll"><img alt=""></div><div class="det-bar"><button type="button" class="nav-back" id="back-sp" aria-label="前のページに戻る">←</button><span id="url-sp"></span></div></div><div class="phone-screen" id="phone-screen">
+    <div class="s-top1">【関東】宴会場・パーティー会場</div><div class="s-top2">パーティー会場検索サイト</div>
+    <div class="s-links"><a>会員登録／ログイン</a><a>施設ログイン</a></div>
+    <div class="s-head"><div class="k-logo"><svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1C8.2 1 1 8 1 16.6 1 28 17 39 17 39s16-11 16-22.4C33 8 25.8 1 17 1z" fill="#1f8fd8"/><circle cx="17" cy="16" r="9" fill="#fff"/><circle cx="17" cy="16" r="5.5" fill="none" stroke="#1f8fd8" stroke-width="3"/><path d="m21 20 5 5" stroke="#1f8fd8" stroke-width="3" stroke-linecap="round"/></svg><div><b>会場ベストサーチ</b><small>宴会場・パーティー会場</small></div></div><div class="s-icons"><span>♡<small>問合せリスト</small></span><span>☰<small>メニュー</small></span></div></div>
+    <nav class="k-tabs s-tabs"><span class="on">宴会<br>パーティー</span><span>会議室<br>ホール</span><span>レンタル<br>スペース</span><span>宿泊付会議<br>オフサイト</span><span>結婚式<br>二次会</span><span>個室<br>食事会</span></nav>
+    <div class="k-crumb">パーティー会場　›　関東のパーティー会場</div>
+    <div class="k-hero"><h1 class="k-h1">関東のパーティー会場</h1><div id="sp-card-slot"></div><div class="k-no1"><div class="k-no1-top"><span class="medal">🏆</span><span class="lbl">掲載数</span><span class="big">No.1</span><span class="lbl">利用者数</span><span class="big">No.1</span></div>
+      <div class="k-no1-sub">会員数<b>10万人</b>　累計問合数<b>47万件</b>　<span>※2026年9月時点</span></div>
+      <div class="k-feats"><span>企業・団体・大学等のあらゆる利用に</span><span>最大<b>2500</b>名まで</span><span>プロジェクターが使える</span></div></div></div>
+    <div class="k-rec"><p class="k-rec-h"><span>RECOMMEND</span>パーティー会場</p><div class="k-cards"><div class="k-vcard"><div class="ph"></div><div class="tx"><b>IWAI OMOTESANDO</b><span class="loc">青山・表参道・原宿</span><span>立食 〜120名</span><span>着席 〜80名</span></div></div><div class="k-vcard"><div class="ph p2"></div><div class="tx"><b>Le chic unjour【ラシック アンジュール銀座】</b><span class="loc">銀座・日比谷・有楽町</span><span>立食 〜180名</span><span>着席 〜90名</span></div></div></div></div>
+  </div></div>
+
+  <div class="folds"></div>
+</div>
+
+<script>
+const DATA = [
+  {id:'tokyo', name:'東京都', count:818, cities:['東京都（23区）'], areas:[
+    ['吉祥寺・立川・八王子・町田',['吉祥寺・中野・調布','立川・八王子・町田']],
+    ['新宿・早稲田',['新宿周辺']],
+    ['池袋・北区周辺',['赤羽・北区周辺','池袋周辺']],
+    ['日暮里・上野・浅草・足立区',['北千住・足立区周辺','日暮里・荒川区周辺']],
+    ['錦糸町・両国',['錦糸町・両国','墨田区・葛飾区周辺']],
+    ['御茶ノ水・秋葉原・神田',['御茶ノ水・秋葉原・神田']],
+    ['飯田橋・後楽園',['飯田橋・水道橋・後楽園']],
+    ['四ツ谷・竹橋・九段下・半蔵門',['竹橋・九段下','四ツ谷・市ヶ谷・麹町・半蔵門']],
+    ['東京駅周辺',['東京駅（丸の内・大手町）','東京駅（八重洲・日本橋）']],
+    ['銀座・日比谷・有楽町',['銀座・日比谷・有楽町']],
+    ['築地・茅場町・人形町・馬喰町',['築地・茅場町・人形町・馬喰町']],
+    ['東陽町・江東区・江戸川エリア',['東陽町・江東区','葛西・江戸川区']],
+    ['お台場・豊洲・勝どき',['お台場・豊洲・勝どき']],
+    ['浜松町・田町・芝公園',['浜松町・三田・芝公園・竹芝']],
+    ['品川・大崎・五反田・大田区',['品川周辺','目黒・白金・五反田','天王洲・大井町・大森','蒲田・大田区周辺']],
+    ['青山・表参道',['青山・表参道・原宿']],
+    ['赤坂・虎ノ門',['赤坂・溜池山王','虎の門・神谷町']],
+    ['六本木',['六本木周辺']],
+    ['渋谷・恵比寿・代官山・二子玉川',['渋谷','恵比寿・代官山・中目黒','三軒茶屋・二子玉川・下北沢・成城学園前・自由が丘']],
+  ]},
+  {id:'kanagawa', name:'神奈川県', count:173, cities:['横浜市','川崎市','相模原市'], areas:[
+    ['横浜駅周辺',['横浜駅']],
+    ['新横浜・川崎',['新横浜','川崎']],
+    ['相模原・厚木・鎌倉・箱根',['鎌倉・藤沢・茅ヶ崎・湘南エリア','横須賀・久里浜・三浦半島','箱根・小田原エリア','相模原・厚木・海老名']],
+  ]},
+  {id:'saitama', name:'埼玉県', count:50, cities:['さいたま市'], areas:[
+    ['埼玉エリア',['大宮・さいたま新都心・浦和','埼玉郊外（越谷・川越・所沢・熊谷ほか）']],
+  ]},
+  {id:'chiba', name:'千葉県', count:74, cities:['千葉市'], areas:[
+    ['舞浜・浦安・幕張・千葉',['舞浜・新浦安','千葉・幕張・船橋']],
+    ['柏・成田',['成田']],
+    ['木更津・銚子・房総',['木更津・銚子・房総']],
+  ]},
+  {id:'ibaraki', name:'茨城県', count:12, cities:[], areas:[
+    ['茨城・つくば',['茨城エリア（水戸・つくば・日立）']],
+  ]},
+  {id:'tochigi', name:'栃木県', count:18, cities:[], areas:[
+    ['北関東エリア（宇都宮・栃木・群馬）',['宇都宮・日光・那須','栃木・佐野・小山']],
+  ]},
+  {id:'gunma', name:'群馬県', count:13, cities:[], areas:[
+    ['北関東エリア（宇都宮・栃木・群馬）',['群馬エリア（高崎・前橋・太田）']],
+  ]},
+];
+const PREFS = DATA.map(p => ({...p, areas: p.areas.map(([name, smalls], i) => ({id:`${p.id}-a${i}`, name, smalls: smalls.map((s, j) => ({id:`${p.id}-a${i}-s${j}`, name:s}))}))}));
+const allSmalls = p => p.areas.flatMap(a => a.smalls.map(s => s.id));
+const KANA = {"お台場・豊洲・勝どき": "オダイバ・トヨス", "三軒茶屋・二子玉川・下北沢・成城学園前・自由が丘": "サンゲンヂャヤ・フタコタマガワ・シモキタザワ・セイジョウガクエンマエ・ジユウガオカ", "六本木周辺": "ロッポンギシュウヘン", "北千住・足立区周辺": "キタセンジュ・アダチク周辺", "吉祥寺・中野・調布": "キチジョウジ・ナカノ・チョウフ", "吉祥寺・立川・八王子・町田": "ニシトウキョウエリアキチジョウジタチカワハチオウジ", "品川・大崎・五反田・大田区": "シナガワオオサキゴタンダオオタク", "品川周辺": "シナガワシュウヘン", "四ツ谷・市ヶ谷・麹町・半蔵門": "ヨツヤ・イチガヤ・コウジマチ・ハンゾウモン", "埼玉エリア": "サイタマエリアオオミヤウラワサイタマシントシン", "埼玉県": "サイタマケン", "埼玉郊外（越谷・川越・所沢・熊谷ほか）": "サイタマコウガイ（コシガヤ・カワゴエ・トコロザワ・クマガヤ）", "墨田区・葛飾区周辺": "スミダ・カツシカクシュウヘン", "大宮・さいたま新都心・浦和": "オオミヤ・サイタマシントシン・ウラワ", "天王洲・大井町・大森": "テンノウズ・オオイマチ・オオモリ", "宇都宮・日光・那須": "ウツノミヤ・ニッコウ・ナス", "川崎": "カワサキ", "御茶ノ水・秋葉原・神田": "オチャノミズ・アキハバラ・カンダ", "恵比寿・代官山・中目黒": "エビス・ダイカンヤマ・ナカメグロ", "成田": "ナリタ", "新宿・早稲田": "シンジュクワセダ", "新宿周辺": "シンジュクシュウヘン", "新横浜": "シンヨコハマ", "新横浜・川崎": "シンヨコハマカワサキエリア", "日暮里・上野・浅草・足立区": "ニッポリウエノアサクサキンシチョウリョウゴク", "日暮里・荒川区周辺": "ニッポリ・アラカワクシュウヘン", "木更津・銚子・房総": "キサラヅ・チョウシ・ボウソウ", "東京駅周辺": "トウキョウエキハッチョウボリギンザシンバシ", "東京駅（丸の内・大手町）": "トウキョウエキ（マルノウチ）", "東京駅（八重洲・日本橋）": "トウキョウエキ（ヤエス・ニホンバシ）", "東陽町・江東区": "トウヨウチョウ・コウトウク", "柏・成田": "カシワナリタ", "栃木・佐野・小山": "トチギ・サノ・オヤマ", "横浜駅": "ヨコハマエキ", "横浜駅周辺": "ヨコハマミナトミライエリア", "横須賀・久里浜・三浦半島": "ヨコスカ・クリハマ・ミウラハントウ", "池袋・北区周辺": "イケブロクエリア", "池袋周辺": "イケブクロシュウヘン", "浜松町・三田・芝公園・竹芝": "ハママツチョウ・ミタ・シバコウエン・タケシバ", "渋谷": "シブヤ", "渋谷・恵比寿・代官山・二子玉川": "シブヤエビスダイカンヤマ", "目黒・白金・五反田": "メグロ・シロカネ・ゴタンダ", "相模原・厚木・海老名": "サガミハラアツギエビナ", "相模原・厚木・鎌倉・箱根": "カマクラミウラハントウ", "竹橋・九段下": "タケバシ・クダンシタ", "箱根・小田原エリア": "ハコネオダワラエリア", "築地・茅場町・人形町・馬喰町": "ツキジ・ハッチョウボリ・カヤバチョウ・ニンギョウチョウ", "舞浜・新浦安": "マイハマ・シンウラヤス", "舞浜・浦安・幕張・千葉": "マイハマウラヤスマクハリチバ", "茨城エリア（水戸・つくば・日立）": "イバラキエリア（ミト・ツクバ・ヒタチ）", "茨城・つくば": "キタカントウエリアイバラキケントチギケングンマケン", "茨城県": "イバラキケン", "葛西・江戸川区": "カサイ・エドガワク", "蒲田・大田区周辺": "カマタ・オオタクシュウヘン", "虎の門・神谷町": "トラノモン・カミヤチョウ", "赤坂・溜池山王": "アカサカ・タメイケサンノウ", "赤羽・北区周辺": "アカバネ・キタクシュウヘン", "銀座・日比谷・有楽町": "ギンザ・ヒビヤ・ユウラクチョウ", "錦糸町・両国": "キンシチョウ・リョウゴク", "鎌倉・藤沢・茅ヶ崎・湘南エリア": "カマクラ・フジサワ・チガサキ・ショウナンエリア", "青山・表参道": "アオヤマオモテサンドウロッポンギアカサカ", "青山・表参道・原宿": "アオヤマ・オモテサンドウ", "飯田橋・後楽園": "ヨツヤイイダバシオチャノミズアキハバラカンダ", "飯田橋・水道橋・後楽園": "イイダバシ・スイドウバシ・コウラクエン", "さいたま市": "サイタマシ", "六本木": "ロッポンギ", "北関東エリア（宇都宮・栃木・群馬）": "キタカントウエリア（ウツノミヤ・トチギ・グンマ）", "千葉・幕張・船橋": "チバ・マクハリ・フナバシ", "千葉市": "チバシ", "千葉県": "チバケン", "四ツ谷・竹橋・九段下・半蔵門": "ヨツヤ・タケバシ・クダンシタ・ハンゾウモン", "川崎市": "カワサキシ", "東京都": "トウキョウト", "東京都（23区）": "トウキョウト（ニジュウサンク）", "東陽町・江東区・江戸川エリア": "トウヨウチョウ・コウトウク・エドガワエリア", "栃木県": "トチギケン", "横浜市": "ヨコハマシ", "浜松町・田町・芝公園": "ハママツチョウ・タマチ・シバコウエン", "相模原市": "サガミハラシ", "神奈川県": "カナガワケン", "立川・八王子・町田": "タチカワ・ハチオウジ・マチダ", "群馬県": "グンマケン", "赤坂・虎ノ門": "アカサカ・トラノモン", "群馬エリア（高崎・前橋・太田）": "グンマエリア（タカサキ・マエバシ・オオタ）"};
+const VENUES = [
+  {name:'鎌倉プリンスホテル', kana:'カマクラプリンスホテル', pref:'kanagawa', id:3050},
+  {name:'アマンダンブルー鎌倉', kana:'アマンダンブルーカマクラ', pref:'kanagawa', id:1049},
+  {name:'鎌倉パークホテル', kana:'カマクラパークホテル', pref:'kanagawa', id:5341},
+  {name:'湘南鎌倉クリスタルホテル', kana:'ショウナンカマクラクリスタルホテル', pref:'kanagawa', id:2186},
+  {name:'KKR鎌倉わかみや', kana:'ケイケイアールカマクラワカミヤ', pref:'kanagawa', id:5288},
+  {name:'アニヴェルセル みなとみらい横浜', kana:'アニヴェルセルミナトミライヨコハマ', pref:'kanagawa', id:2175},
+  {name:'ザコンチネンタル横浜', kana:'ザコンチネンタルヨコハマ', pref:'kanagawa', id:5199},
+  {name:'IWAI OMOTESANDO', kana:'イワイオモテサンドウ', pref:'tokyo', id:1460},
+  {name:'帝国ホテル東京', kana:'テイコクホテルトウキョウ', pref:'tokyo', id:2229},
+  {name:'東京プリンスホテル', kana:'トウキョウプリンスホテル', pref:'tokyo', id:1038},
+  {name:'グランドニッコー東京 台場', kana:'グランドニッコートウキョウダイバ', pref:'tokyo', id:1535},
+];
+function nz(t){
+  return t.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60))
+          .replace(/ヶ/g, 'ケ').replace(/ヵ/g, 'カ').replace(/[・\s　（）()]/g, '');
+}
+const SUGGEST_INDEX = [];
+PREFS.forEach(p => {
+  const add = o => SUGGEST_INDEX.push({...o, pref:p, key:nz(o.name), kanaKey:nz(KANA[o.name] || '')});
+  add({kind:'pref', name:p.name});
+  p.cities.forEach(c => add({kind:'city', name:c}));
+  p.areas.forEach(a => {
+    add({kind:'area', name:a.name, area:a});
+    a.smalls.forEach(sm => { if (!(a.smalls.length === 1 && sm.name === a.name)) add({kind:'small', name:sm.name, area:a, small:sm}); });
+  });
+});
+const VENUE_INDEX = VENUES.map(v => ({kind:'venue', name:v.name, id:v.id, url:`https://kaijosearch.com/region/1/facility/${v.id}`, pref:PREFS.find(p => p.id === v.pref), key:nz(v.name), kanaKey:nz(v.kana)}));
+const hit = (x, k) => x.key.includes(k) || (x.kanaKey && x.kanaKey.includes(k));
+const KIND_ORDER = {pref:0, city:1, area:2, small:3};
+const SUGGEST_MAX = 30;
+function suggestFor(q){
+  const k = nz(q); if (!k) return {items:[], more:0};
+  const byKind = (a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || SUGGEST_INDEX.indexOf(a) - SUGGEST_INDEX.indexOf(b);
+  const direct = SUGGEST_INDEX.filter(x => hit(x, k));
+  const added = new Set();
+  direct.forEach(x => {
+    if (x.kind === 'pref') SUGGEST_INDEX.forEach(y => { if (y.pref === x.pref && (y.kind === 'city' || y.kind === 'area')) added.add(y); });
+    else added.add(SUGGEST_INDEX.find(y => y.kind === 'pref' && y.pref === x.pref));
+  });
+  direct.forEach(x => added.delete(x));
+  const all = [...direct.sort(byKind), ...VENUE_INDEX.filter(x => hit(x, k)), ...[...added].sort(byKind)];
+  return {items: all.slice(0, SUGGEST_MAX), more: Math.max(0, all.length - SUGGEST_MAX)};
+}
+function markMatch(el, name, q){
+  name.split(q).forEach((part, i) => {
+    if (i){ const b = document.createElement('b'); b.textContent = q; el.appendChild(b); }
+    if (part) el.appendChild(document.createTextNode(part));
+  });
+}
+function suggestNote(m){
+  if (m.kind === 'pref') return '関東';
+  if (m.kind === 'city') return `${m.pref.name}・主要都市`;
+  if (m.kind === 'area') return m.pref.name;
+  if (m.kind === 'small') return `${m.pref.name} ＞ ${m.area.name}`;
+  return `${m.pref.name}・会場`;
+}
+function selectSuggestion(item){
+  const input = document.getElementById('free-word');
+  if (item.kind === 'venue') return;
+  const st = clone(panel.hidden ? committed : draft);
+  const s = st[item.pref.id];
+  if (item.kind === 'pref'){ s.whole = true; s.cities.clear(); s.smalls.clear(); }
+  else if (item.kind === 'city'){ s.whole = false; s.smalls.clear(); s.cities.add(item.name); }
+  else if (item.kind === 'area'){ if (s.whole){ s.whole = false; s.smalls.clear(); } if (!item.area.smalls.every(x => s.smalls.has(x.id))){ s.cities.clear(); item.area.smalls.forEach(x => s.smalls.add(x.id)); } }
+  else { if (s.whole){ s.whole = false; s.smalls.clear(); } if (!s.smalls.has(item.small.id)){ s.cities.clear(); s.smalls.add(item.small.id); } }
+  normalize(st, item.pref);
+  committed = st; draft = clone(committed);
+  input.value = '';
+  panel.hidden = true; render();
+  input.focus();
+}
+
+const empty = () => Object.fromEntries(PREFS.map(p => [p.id, {whole:false, cities:new Set(), smalls:new Set()}]));
+const clone = st => Object.fromEntries(Object.entries(st).map(([k,v]) => [k, {whole:v.whole, cities:new Set(v.cities), smalls:new Set(v.smalls)}]));
+
+let committed = empty();
+let draft = clone(committed);
+let mode = 'pref';
+const expanded = new Set();
+const expandedMid = new Set();
+let justOpened = null;
+function slideOpen(el){
+  if (!el) return;
+  const h = el.scrollHeight; el.style.overflow = 'hidden';
+  el.animate([{height:'0px', opacity:0}, {height:h + 'px', opacity:1}], {duration:600, easing:'ease-out'}).onfinish = () => { el.style.overflow = ''; };
+}
+function togglePrefOpen(id){ if (expanded.has(id)) expanded.delete(id); else { expanded.add(id); justOpened = 'p:' + id; } renderPanel(); }
+function toggleMidOpen(id){ if (expandedMid.has(id)) expandedMid.delete(id); else { expandedMid.add(id); justOpened = 'm:' + id; } renderPanel(); }
+
+function normalize(st, p){
+  const s = st[p.id];
+  const all = allSmalls(p);
+  if (p.areas.length === 0 && s.smalls.size) s.smalls.clear();
+}
+function hasAny(s){ return s.whole || s.cities.size || s.smalls.size; }
+
+function togglePref(p){
+  const s = draft[p.id];
+  if (s.whole) { s.whole = false; s.cities.clear(); s.smalls.clear(); }
+  else { s.whole = true; s.cities.clear(); s.smalls.clear(); }
+  render();
+}
+function toggleCity(p, name){
+  const s = draft[p.id];
+  if (s.whole) s.whole = false;
+  s.smalls.clear();
+  s.cities.has(name) ? s.cities.delete(name) : s.cities.add(name);
+  render();
+}
+function toggleArea(p, a){
+  const s = draft[p.id];
+  if (s.whole){ s.whole = false; s.smalls.clear(); }
+  s.cities.clear();
+  const ids = a.smalls.map(x => x.id);
+  const allOn = ids.every(id => s.smalls.has(id));
+  ids.forEach(id => allOn ? s.smalls.delete(id) : s.smalls.add(id));
+  normalize(draft, p); render();
+}
+function toggleSmall(p, sm){
+  const s = draft[p.id];
+  if (s.whole){ s.whole = false; s.smalls.clear(); }
+  s.cities.clear();
+  s.smalls.has(sm.id) ? s.smalls.delete(sm.id) : s.smalls.add(sm.id);
+  normalize(draft, p); render();
+}
+
+function itemsOf(p, s){
+  if (s.whole) return null;
+  if (s.cities.size) return [...s.cities];
+  const out = [];
+  p.areas.forEach(a => {
+    const on = a.smalls.filter(x => s.smalls.has(x.id));
+    if (!on.length) return;
+    if (on.length === a.smalls.length && a.smalls.length > 1) out.push(a.name);
+    else on.forEach(x => out.push(x.name));
+  });
+  return out;
+}
+
+function chipEl(parts, onRemove, label, onOpen){
+  const c = document.createElement('span'); c.className = 'chip' + (onOpen ? ' clickable' : '');
+  if (onOpen){ c.addEventListener('click', e => { if (e.target.closest('button')) return; e.stopPropagation(); onOpen(); }); c.title = `${label}（押すと中を開く）`; }
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = '×';
+  b.setAttribute('aria-label', `${label}を外す`);
+  b.addEventListener('click', e => { e.stopPropagation(); onRemove(); });
+  const t = document.createElement('span'); t.title = label;
+  parts.forEach(([cls, text]) => { const s = document.createElement('span'); if (cls) s.className = cls; s.textContent = text; t.appendChild(s); });
+  c.append(t, b); return c; 
+}
+const order = new Map(); let seq = 0;
+function keysOf(st){
+  const ks = [];
+  PREFS.forEach(p => { const s = st[p.id]; if (!hasAny(s)) return; const items = itemsOf(p, s); if (items === null) ks.push(`${p.id}|*`); else items.forEach(n => ks.push(`${p.id}|${n}`)); });
+  return ks;
+}
+function syncOrder(){
+  const live = new Set([...keysOf(draft), ...keysOf(committed)]);
+  [...order.keys()].forEach(k => { if (!live.has(k)) order.delete(k); });
+  keysOf(draft).concat(keysOf(committed)).forEach(k => { if (!order.has(k)) order.set(k, ++seq); });
+}
+function chipsFor(st, m, onChange, onOpen){
+  const frag = []; const keyed = [];
+  PREFS.forEach(p => {
+    const s = st[p.id]; if (!hasAny(s)) return;
+    const items = itemsOf(p, s);
+    const clearPref = () => { s.whole = false; s.cities.clear(); s.smalls.clear(); onChange(); };
+    const open = onOpen && (() => onOpen(p));
+    const removeItem = name => () => {
+      if (s.cities.has(name)) s.cities.delete(name);
+      else {
+        const a = p.areas.find(x => x.name === name);
+        if (a) a.smalls.forEach(x => s.smalls.delete(x.id));
+        else p.areas.forEach(x => x.smalls.forEach(y => { if (y.name === name) s.smalls.delete(y.id); }));
+      }
+      onChange();
+    };
+    if (m === 'pref'){
+      if (items === null) keyed.push([`${p.id}|*`, chipEl([[null, `${p.name}（全域）`]], clearPref, `${p.name}（全域）`, open)]);
+      else items.forEach(name => keyed.push([`${p.id}|${name}`, chipEl([[null, name]], removeItem(name), name, open)]));
+    } else {
+      frag.push(chipEl([[null, p.name]], clearPref, p.name, open));
+      (items || []).forEach(name => frag.push(chipEl([[null, name]], removeItem(name), name, open)));
+    }
+  });
+  if (m === 'pref'){ keyed.sort((a, b) => (order.get(a[0]) ?? 1e9) - (order.get(b[0]) ?? 1e9)); keyed.forEach(([, el]) => frag.push(el)); }
+  return frag;
+}
+
+function cb(checked, indeterminate, onChange, id){
+  const i = document.createElement('input'); i.type = 'checkbox'; i.className = 'cb'; i.id = id;
+  i.checked = checked; i.indeterminate = indeterminate;
+  i.addEventListener('change', onChange); return i;
+}
+function chevron(){ return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>'; }
+function labelRow(input, name, count, on){
+  const l = document.createElement('label'); l.className = 'row-label' + (on ? ' is-on' : ''); l.htmlFor = input.id;
+  const n = document.createElement('span'); n.className = 'name'; n.textContent = name;
+  l.append(input, n);
+  if (count != null){ const c = document.createElement('span'); c.className = 'count'; c.textContent = `(${count})`; l.appendChild(c); }
+  return l;
+}
+
+function renderPanel(){
+  const body = document.getElementById('panel-body'); body.innerHTML = '';
+  const q = document.getElementById('free-word').value.trim();
+  document.getElementById('panel').classList.toggle('suggesting', !!q);
+  if (q){
+    const {items, more} = suggestFor(q);
+    activeIdx = -1;
+    if (!items.length){
+      const e = document.createElement('p'); e.className = 'suggest-empty';
+      e.textContent = `一致するエリア・会場がありません。［検索する］で「${q}」を含む会場を探せます`;
+      body.appendChild(e);
+    }
+    items.forEach(m => {
+      const row = document.createElement(m.kind === 'venue' ? 'a' : 'button');
+      if (m.kind === 'venue'){ row.href = m.url; row.target = openSame ? '_self' : '_blank'; row.rel = 'noopener'; } else row.type = 'button';
+      row.className = 'suggest-row' + (m.kind === 'venue' ? ' is-venue' : '');
+      const icon = m.kind === 'venue'
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+      row.innerHTML = `<span class="s-left">${icon}<span class="s-name"></span></span><span class="s-pref"></span>` + (m.kind === 'venue' ? '<span class="s-go" aria-hidden="true">›</span>' : '');
+      markMatch(row.querySelector('.s-name'), m.name, q);
+      row.querySelector('.s-pref').textContent = suggestNote(m);
+      row.addEventListener('mousedown', e => e.preventDefault());
+      row.addEventListener('click', () => { save(); selectSuggestion(m); });
+      body.appendChild(row);
+    });
+    const back = document.createElement('button'); back.type = 'button'; back.className = 'suggest-back'; back.textContent = 'エリアの一覧から選ぶ';
+    back.addEventListener('mousedown', e => e.preventDefault());
+    back.addEventListener('click', () => { document.getElementById('free-word').value = ''; renderPanel(); });
+    body.appendChild(back);
+    return;
+  }
+  const whole = document.createElement('button'); whole.type = 'button'; whole.className = 'whole';
+  whole.innerHTML = '関東（全域）<span class="count">(1,158)</span>';
+  whole.addEventListener('click', () => { draft = empty(); committed = empty(); closePanel(); });
+  if (!PREFS.some(p => hasAny(draft[p.id]))) body.appendChild(whole);
+  PREFS.forEach(p => {
+    const s = draft[p.id];
+    const wrap = document.createElement('div'); wrap.className = 'pref'; wrap.id = `pref-${p.id}`;
+    const row = document.createElement('div'); row.className = 'pref-row';
+    const any = hasAny(s);
+    if (p.areas.length || p.cities.length){
+      const c = cb(s.whole, false, () => togglePref(p), `cb-${p.id}`); c.setAttribute('aria-label', `${p.name}全体を選ぶ`);
+      const box = document.createElement('label'); box.className = 'cb-only'; box.htmlFor = c.id; box.appendChild(c);
+      row.appendChild(box);
+      const open = expanded.has(p.id);
+      const nb = document.createElement('button'); nb.type = 'button'; nb.className = 'pref-name';
+      nb.innerHTML = `<span class="name"></span><span class="count">(${p.count})</span>`;
+      nb.querySelector('.name').textContent = p.name;
+      nb.addEventListener('click', () => togglePrefOpen(p.id));
+      row.appendChild(nb);
+      const chev = document.createElement('button'); chev.type = 'button'; chev.className = 'pref-chev';
+      chev.setAttribute('aria-expanded', open); chev.setAttribute('aria-label', `${p.name}のエリアを${open ? '閉じる' : '開く'}`);
+      chev.innerHTML = chevron();
+      chev.addEventListener('click', () => togglePrefOpen(p.id));
+      row.appendChild(chev);
+    } else {
+      row.appendChild(labelRow(cb(s.whole, false, () => togglePref(p), `cb-${p.id}`), p.name, p.count, s.whole));
+    }
+    wrap.appendChild(row);
+    if (expanded.has(p.id)){
+      const inner = document.createElement('div'); inner.className = 'pref-inner';
+      if (justOpened === 'p:' + p.id) inner.dataset.anim = '1';
+      p.areas.forEach(a => {
+        const ids = a.smalls.map(x => x.id);
+        const n = ids.filter(id => s.smalls.has(id)).length;
+        const r = document.createElement('div'); r.className = 'mid-row';
+        const l = labelRow(cb(n === ids.length, false, () => toggleArea(p, a), `cb-${a.id}`), a.name, null, n === ids.length);
+        r.appendChild(l);
+        const mOpen = expandedMid.has(a.id);
+        if (a.smalls.length){
+          l.addEventListener('click', e => {
+            if (e.target.closest('input')) return;
+            if (e.target.closest('.name')) return;
+            e.preventDefault(); toggleMidOpen(a.id);
+          });
+          const mc = document.createElement('button'); mc.type = 'button'; mc.className = 'pref-chev mid-chev';
+          mc.setAttribute('aria-expanded', mOpen); mc.setAttribute('aria-label', `${a.name}を${mOpen ? '閉じる' : '開く'}`);
+          mc.innerHTML = chevron(); mc.addEventListener('click', () => toggleMidOpen(a.id));
+          r.appendChild(mc);
+        }
+        inner.appendChild(r);
+        if (a.smalls.length && mOpen){
+          const box = document.createElement('div'); box.className = 'smalls';
+          if (justOpened === 'm:' + a.id) box.dataset.anim = '1';
+          a.smalls.forEach(sm => {
+            const on = s.smalls.has(sm.id);
+            box.appendChild(labelRow(cb(on, false, () => toggleSmall(p, sm), `cb-${sm.id}`), sm.name, null, on));
+          });
+          inner.appendChild(box);
+        }
+      });
+      if (p.cities.length){
+        const h = document.createElement('div'); h.className = 'sub-h'; h.textContent = '主要都市から選ぶ'; inner.appendChild(h);
+        p.cities.forEach((c, i) => {
+          const on = s.cities.has(c);
+          const r = document.createElement('div'); r.className = 'mid-row';
+          r.appendChild(labelRow(cb(on, false, () => toggleCity(p, c), `cb-${p.id}-c${i}`), c, null, on));
+          inner.appendChild(r);
+        });
+      }
+      wrap.appendChild(inner);
+    }
+    body.appendChild(wrap);
+  });
+  slideOpen(body.querySelector('[data-anim]')); justOpened = null;
+}
+function addSlider(sc, box){
+  const bar = document.createElement('div'); bar.className = 'slider'; box.appendChild(bar);
+  let t, x0 = null, l0 = 0, moved = false;
+  const spill = () => sc.scrollWidth - sc.clientWidth;
+  const place = () => {
+    const w = sc.clientWidth, len = Math.max(28, w * w / sc.scrollWidth);
+    bar.style.width = len + 'px';
+    bar.style.left = (sc.getBoundingClientRect().left - box.getBoundingClientRect().left - box.clientLeft + sc.scrollLeft / spill() * (w - len)) + 'px';
+  };
+  const hideLater = () => { clearTimeout(t); t = setTimeout(() => { if (isSP() || spill() <= 1) bar.classList.remove('on'); }, 1200); };
+  const show = () => { bar.classList.toggle('pc', !isSP()); if (spill() <= 1){ bar.classList.remove('on'); return; } place(); bar.classList.add('on'); hideLater(); };
+  sc.addEventListener('scroll', show, {passive:true});
+  let b0 = null, s0 = 0;
+  bar.addEventListener('pointerdown', e => { if (isSP() || e.button) return; e.preventDefault(); e.stopPropagation(); b0 = e.clientX; s0 = sc.scrollLeft; bar.setPointerCapture(e.pointerId); });
+  bar.addEventListener('pointermove', e => { if (b0 !== null) sc.scrollLeft = s0 + (e.clientX - b0) * spill() / (sc.clientWidth - bar.offsetWidth); });
+  ['pointerup', 'pointercancel'].forEach(k => bar.addEventListener(k, () => { b0 = null; }));
+  bar.addEventListener('click', e => e.stopPropagation());
+  new ResizeObserver(() => { if (!isSP() || bar.classList.contains('pc')) show(); }).observe(sc);
+  sc.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button || spill() <= 1 || e.target.closest('input')) return; x0 = e.clientX; l0 = sc.scrollLeft; moved = false; });
+  window.addEventListener('pointermove', e => { if (x0 === null) return; if (Math.abs(e.clientX - x0) > 4){ moved = true; sc.classList.add('dragging'); } if (moved) sc.scrollLeft = l0 - (e.clientX - x0); });
+  window.addEventListener('pointerup', () => { if (x0 === null) return; x0 = null; sc.classList.remove('dragging'); setTimeout(() => { moved = false; }, 0); });
+  document.addEventListener('click', e => { if (moved){ e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  sc.addEventListener('wheel', e => { if (spill() <= 1 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; sc.scrollLeft += e.deltaY; e.preventDefault(); }, {passive:false});
+  let count = 0;
+  return (n, keep) => { sc.scrollLeft = n > count ? sc.scrollWidth : keep; count = n; sc.classList.toggle('can-drag', spill() > 1); if (spill() <= 1) bar.classList.remove('on'); else if (!isSP()) show(); else if (bar.classList.contains('on')) place(); };
+}
+const syncField = addSlider(document.getElementById('field-chips'), document.getElementById('field'));
+const syncSheet = addSlider(document.getElementById('sheet-chips'), document.querySelector('.sheet-field'));
+
+function render(){
+  syncOrder();
+  const fc = document.getElementById('field-chips'); const fcAt = fc.scrollLeft; fc.innerHTML = '';
+  const isOpen = !document.getElementById('panel').hidden;
+  const fieldChips = isOpen
+    ? chipsFor(draft, mode, () => render())
+    : chipsFor(committed, mode, () => { draft = clone(committed); render(); });
+  fieldChips.forEach(c => fc.appendChild(c));
+  syncField(fieldChips.length, fcAt);
+  document.getElementById('field-clear').hidden = fieldChips.length === 0;
+  const sc = document.getElementById('sheet-chips'); const scAt = sc.scrollLeft;
+  const inp = document.getElementById('free-word'); const hadFocus = document.activeElement === inp;
+  [...sc.children].forEach(ch => { if (ch !== inp) ch.remove(); });
+  document.getElementById('sheet-clear').hidden = true;
+  const sheetChips = isOpen ? chipsFor(draft, mode, () => render()) : [];
+  sheetChips.forEach(c => sc.insertBefore(c, inp.parentElement === sc ? inp : null));
+  document.getElementById('sheet-clear').hidden = sheetChips.length === 0;
+  inp.placeholder = (isOpen && isSP() && sheetChips.length) ? '' : 'エリア・キーワード・駅名 など';
+  if (hadFocus) inp.focus();
+
+  if (!document.getElementById('panel').hidden) renderPanel();
+  placeInput();
+  document.getElementById('scrim').hidden = panel.hidden;
+  const fld = document.getElementById('field');
+  syncSheet(sheetChips.length, scAt);
+  panel.style.top = isSP() ? '' : (fld.offsetTop + fld.offsetHeight + 6) + 'px';
+}
+function isSP(){ return document.body.classList.contains('sp-view') || matchMedia('(max-width:720px)').matches; }
+function placeInput(){
+  const inp = document.getElementById('free-word');
+  const had = document.activeElement === inp;
+  const sp = isSP();
+  const slot = document.getElementById('sheet-chips');
+  const field = document.getElementById('field');
+  if (!document.getElementById('panel').hidden && sp){ if (inp.parentElement !== slot) slot.appendChild(inp); }
+  else if (inp.parentElement !== field) field.insertBefore(inp, document.getElementById('field-clear'));
+  if (had && document.activeElement !== inp) inp.focus();
+}
+
+const panel = document.getElementById('panel');
+function openPanel(){
+  draft = clone(committed);
+  expanded.clear(); PREFS.forEach(p => { if (hasAny(draft[p.id])) expanded.add(p.id); });
+  expandedMid.clear(); PREFS.forEach(p => p.areas.forEach(a => { if (a.smalls.some(x => draft[p.id].smalls.has(x.id))) expandedMid.add(a.id); }));
+  const wasTyping = document.activeElement === document.getElementById('free-word');
+  panel.hidden = false; render();
+  if (!wasTyping) document.getElementById(isSP() ? 'close-sheet' : 'close-panel').focus();
+}
+function focusPref(p){
+  if (panel.hidden) openPanel();
+  expanded.add(p.id); renderPanel();
+  const el = document.getElementById(`pref-${p.id}`);
+  const body = document.getElementById('panel-body');
+  if (el && body) body.scrollTo({top: el.offsetTop - body.offsetTop - 4, behavior: 'smooth'});
+}
+function closePanel(){ panel.hidden = true; draft = clone(committed); render(); document.getElementById('open-panel').focus(); }
+document.getElementById('open-panel').addEventListener('click', openPanel);
+document.getElementById('scrim').addEventListener('click', closePanel);
+document.getElementById('free-word').addEventListener('input', () => { if (panel.hidden) openPanel(); else renderPanel(); });
+let activeIdx = -1;
+let openSame = false;
+function setActive(i){
+  const rows = [...document.querySelectorAll('#panel-body .suggest-row')];
+  rows.forEach(r => r.classList.remove('is-active'));
+  if (!rows.length){ activeIdx = -1; return; }
+  activeIdx = (i + rows.length) % rows.length;
+  rows[activeIdx].classList.add('is-active'); rows[activeIdx].scrollIntoView({block:'nearest'});
+}
+document.getElementById('free-word').addEventListener('keydown', e => {
+  if (e.isComposing || e.keyCode === 229) return;
+  const typing = !!e.target.value.trim();
+  if (e.key === 'ArrowDown' && typing && !panel.hidden){ e.preventDefault(); setActive(activeIdx + 1); }
+  else if (e.key === 'ArrowUp' && typing && !panel.hidden){ e.preventDefault(); setActive(activeIdx - 1); }
+  else if (e.key === 'Enter' && typing){
+    e.preventDefault();
+    const rows = [...document.querySelectorAll('#panel-body .suggest-row')];
+    if (!panel.hidden && activeIdx >= 0 && rows[activeIdx]) rows[activeIdx].click();
+    else { panel.hidden = true; draft = clone(committed); render(); }
+  }
+  else if (e.key === 'Escape' && !panel.hidden){ e.stopPropagation(); panel.hidden = true; draft = clone(committed); render(); }
+});
+document.getElementById('close-panel').addEventListener('click', closePanel);
+document.getElementById('close-sheet').addEventListener('click', closePanel);
+document.getElementById('decide').addEventListener('click', () => { committed = clone(draft); closePanel(); render(); });
+document.getElementById('clear-link').addEventListener('click', () => { draft = empty(); render(); });
+document.getElementById('field-clear').addEventListener('click', e => { e.stopPropagation(); if (panel.hidden) committed = empty(); else draft = empty(); render(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
+document.addEventListener('click', e => { const path = e.composedPath(); if (!panel.hidden && !path.includes(panel) && !path.includes(document.getElementById('field'))) closePanel(); });
+document.getElementById('field').addEventListener('click', e => { if (e.target.closest('.chip button') || e.target.closest('#field-clear')) return; if (panel.hidden) openPanel(); });
+document.getElementById('sheet-clear').addEventListener('click', () => { draft = empty(); render(); });
+const card = document.querySelector('section.card');
+const cardHome = document.createComment('card-home'); card.before(cardHome);
+function save(){ try { sessionStorage.setItem('kbs-open', JSON.stringify({same:openSame, areas:Object.entries(committed).map(([k,v]) => [k, v.whole, [...v.cities], [...v.smalls]])})); } catch (e) {} }
+function restore(){
+  let d; try { d = JSON.parse(sessionStorage.getItem('kbs-open')); } catch (e) {}
+  if (!d) return;
+  d.areas.forEach(([k, whole, cities, smalls]) => { if (committed[k]) committed[k] = {whole, cities:new Set(cities), smalls:new Set(smalls)}; });
+  draft = clone(committed); setOpen(d.same); render();
+}
+function setOpen(same){
+  openSame = same; save();
+  document.getElementById('open-new').setAttribute('aria-pressed', !same);
+  document.getElementById('open-same').setAttribute('aria-pressed', same);
+  if (!panel.hidden) renderPanel();
+}
+function showDetail(id){
+  const v = VENUES.find(x => String(x.id) === id), on = !!v, was = document.body.classList.contains('show-det');
+  document.body.classList.toggle('show-det', on);
+  ['pc','sp'].forEach(k => {
+    const d = document.getElementById('det-' + k), img = d.querySelector('img'); d.hidden = !on;
+    if (on){ img.src = `shots/${k}-${v.id}.jpg`; img.alt = `${v.name}の詳細ページ`; }
+    document.getElementById('url-' + k).textContent = 'kaijosearch.com/region/1' + (on ? '/facility/' + v.id : '');
+  });
+  document.getElementById('back-pc').disabled = !on;
+  document.querySelector('.det-scroll').scrollTop = 0;
+  if (on && !document.body.classList.contains('sp-view')){ const b = document.getElementById('browser'); if (b.getBoundingClientRect().top < 0) b.scrollIntoView(); }
+  if (!on && was) render();
+}
+const venueInHash = () => (location.hash.match(/^#venue-(\d+)$/) || [])[1] || '';
+window.addEventListener('hashchange', () => showDetail(venueInHash()));
+['back-pc','back-sp'].forEach(id => document.getElementById(id).addEventListener('click', e => { e.stopPropagation(); history.back(); }));
+['det-pc','det-sp'].forEach(id => document.getElementById(id).addEventListener('click', e => e.stopPropagation()));
+document.getElementById('open-new').addEventListener('click', () => { setOpen(false); if (venueInHash()) history.back(); });
+document.getElementById('open-same').addEventListener('click', () => setOpen(true));
+function setView(v){
+  if (!panel.hidden) closePanel();
+  document.body.classList.toggle('sp-view', v === 'sp');
+  document.getElementById('view-pc').setAttribute('aria-pressed', v === 'pc');
+  document.getElementById('view-sp').setAttribute('aria-pressed', v === 'sp');
+  if (v === 'sp') document.getElementById('sp-card-slot').appendChild(card); else cardHome.after(card);
+  render();
+}
+document.getElementById('view-pc').addEventListener('click', () => setView('pc'));
+document.getElementById('view-sp').addEventListener('click', () => setView('sp'));
+document.getElementById('search-btn').addEventListener('click', () => {});
+{
+  const tabs = [document.getElementById('tab-screen'), document.getElementById('tab-order')];
+  const show = order => {
+    document.body.classList.toggle('show-order', order);
+    tabs[0].setAttribute('aria-selected', String(!order));
+    tabs[1].setAttribute('aria-selected', String(order));
+    if (!order) render();
+  };
+  tabs[0].addEventListener('click', () => show(false));
+  tabs[1].addEventListener('click', () => show(true));
+  const pane = document.getElementById('order-pane');
+  pane.querySelector('img').addEventListener('click', () => pane.classList.toggle('big'));
+}
+let resizeT; window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(render, 100); });
+if (matchMedia('(max-width:720px)').matches) document.getElementById('view-sp').click();
+render();
+restore();
+</script>
+
+</body></html>
