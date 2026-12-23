@@ -288,7 +288,7 @@ h1{font-size:22px;margin:0;text-wrap:balance;font-weight:700}
 .sheet-chips::-webkit-scrollbar{display:none}
 .sheet-chips .chip{flex:none}
 .sheet-search .sheet-chips .free{border:0;padding:6px 2px;border-radius:0;flex:1 0 50%;min-width:50%;font-size:16px}
-.sheet-clear{border:0;background:#c9d0d6;color:#fff;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;cursor:pointer;flex:none}
+.sheet-clear{border:0;padding:0;background:#c9d0d6;color:#fff;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;cursor:pointer;flex:none}
 
 .scrim{display:none}
 @media (max-width:720px){.scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:19}.panel::before{content:"";display:block;width:100px;height:8px;border-radius:999px;background:#c9d0d6;margin:16px auto 0;flex:none}}
@@ -396,7 +396,7 @@ header.intro{flex:none;padding:6px 12px!important}
         <button type="button" class="field-icon" id="open-panel" aria-label="エリアを選択" aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
         <div class="chips" id="field-chips"></div>
         <input class="free" id="free-word" type="text" placeholder="エリア・キーワード・駅名 など" aria-label="エリア・キーワード・駅名 など">
-        <button type="button" class="sheet-clear clear-all" id="field-clear" aria-label="エリア選択をすべてクリア" hidden>✕</button>
+        <button type="button" class="sheet-clear clear-all" id="field-clear" aria-label="エリア選択をすべてクリア" hidden><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2 10 10M10 2 2 10"/></svg></button>
       </div>
       <button type="button" class="btn btn-action" id="search-btn">検索する</button>
     </div>
@@ -409,7 +409,7 @@ header.intro{flex:none;padding:6px 12px!important}
         <div class="sheet-field">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <div class="sheet-chips" id="sheet-chips"></div>
-          <button type="button" class="sheet-clear" id="sheet-clear" aria-label="選んだエリアをすべて外す" hidden>✕</button>
+          <button type="button" class="sheet-clear" id="sheet-clear" aria-label="選んだエリアをすべて外す" hidden><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2 10 10M10 2 2 10"/></svg></button>
         </div>
       </div>
       
