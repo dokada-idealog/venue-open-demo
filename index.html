@@ -305,6 +305,7 @@ h1{font-size:22px;margin:0;text-wrap:balance;font-weight:700}
 #field-chips::-webkit-scrollbar{display:none}
 #field-chips .chip{flex:none}
 #field-chips:not(:empty)+.free{flex:1 0 40%;min-width:0}
+@media (max-width:720px){#field-chips:empty{display:none}#field-chips:empty+.free{margin-right:-32px}#field-chips:not(:empty)+.free{flex:1 0 24px}}
 .sheet-field{position:relative}
 .can-drag{cursor:grab;user-select:none;-webkit-user-select:none}.can-drag.dragging{cursor:grabbing}
 .slider{position:absolute;bottom:2px;height:4px;border-radius:2px;background:rgba(29,39,48,.45);opacity:0;transition:opacity .4s;pointer-events:none}
@@ -853,7 +854,7 @@ function render(){
   const sheetChips = isOpen ? chipsFor(draft, mode, () => render()) : [];
   sheetChips.forEach(c => sc.insertBefore(c, inp.parentElement === sc ? inp : null));
   document.getElementById('sheet-clear').hidden = sheetChips.length === 0;
-  inp.placeholder = (isOpen && isSP() && sheetChips.length) ? '' : 'エリア・キーワード・駅名 など';
+  inp.placeholder = (isSP() && fieldChips.length) ? '' : 'エリア・キーワード・駅名 など';
   if (hadFocus) inp.focus();
 
   if (!document.getElementById('panel').hidden) renderPanel();
@@ -946,6 +947,7 @@ function restoreList(l){
   l.draft.forEach(([k, whole, cities, smalls]) => { if (draft[k]) draft[k] = {whole, cities:new Set(cities), smalls:new Set(smalls)}; });
   render();
   document.getElementById('panel-body').scrollTop = l.top;
+  if (panel.contains(document.activeElement)) document.activeElement.blur();
 }
 window.addEventListener('pageshow', e => { if (e.persisted) save(); });
 function restore(){
