@@ -723,7 +723,7 @@ function renderPanel(){
       markMatch(row.querySelector('.s-name'), m.name, q);
       row.querySelector('.s-pref').textContent = suggestNote(m);
       row.addEventListener('mousedown', e => e.preventDefault());
-      row.addEventListener('click', () => { save(); selectSuggestion(m); });
+      row.addEventListener('click', () => { saveList(); selectSuggestion(m); });
       body.appendChild(row);
     });
     const back = document.createElement('button'); back.type = 'button'; back.className = 'suggest-back'; back.textContent = 'エリアの一覧から選ぶ';
@@ -872,11 +872,19 @@ function placeInput(){
   const field = document.getElementById('field');
   if (!document.getElementById('panel').hidden && sp){ if (inp.parentElement !== slot) slot.appendChild(inp); }
   else if (inp.parentElement !== field) field.insertBefore(inp, document.getElementById('field-clear'));
-  if (had && document.activeElement !== inp) inp.focus();
+  if (had && document.activeElement !== inp){ inp.readOnly = false; inp.focus(); }
+  syncKeyboard();
 }
 
+function syncKeyboard(){
+  const inp = document.getElementById('free-word');
+  if (!isSP() || !panel.hidden) inp.readOnly = false;
+  else if (document.activeElement !== inp) inp.readOnly = true;
+}
+function dropKeyboard(){ if (isSP()) document.getElementById('free-word').blur(); }
 const panel = document.getElementById('panel');
-function openPanel(){
+function openPanel(typing){
+  if (typing !== true) dropKeyboard();
   draft = clone(committed);
   expanded.clear(); PREFS.forEach(p => { if (hasAny(draft[p.id])) expanded.add(p.id); });
   expandedMid.clear(); PREFS.forEach(p => p.areas.forEach(a => { if (a.smalls.some(x => draft[p.id].smalls.has(x.id))) expandedMid.add(a.id); }));
@@ -894,9 +902,10 @@ function focusPref(p){
 function closePanel(){ panel.hidden = true; draft = clone(committed); render(); document.getElementById('open-panel').focus(); }
 document.getElementById('open-panel').addEventListener('click', openPanel);
 document.getElementById('scrim').addEventListener('click', closePanel);
-document.getElementById('free-word').addEventListener('input', () => { if (panel.hidden) openPanel(); else renderPanel(); });
+document.getElementById('free-word').addEventListener('input', () => { if (panel.hidden) openPanel(true); else renderPanel(); });
+document.getElementById('free-word').addEventListener('blur', syncKeyboard);
 let activeIdx = -1;
-let openSame = false;
+let openSame = /CriOS/.test(navigator.userAgent);
 function setActive(i){
   const rows = [...document.querySelectorAll('#panel-body .suggest-row')];
   rows.forEach(r => r.classList.remove('is-active'));
@@ -921,19 +930,30 @@ document.getElementById('close-panel').addEventListener('click', closePanel);
 document.getElementById('close-sheet').addEventListener('click', closePanel);
 document.getElementById('decide').addEventListener('click', () => { committed = clone(draft); closePanel(); render(); });
 document.getElementById('clear-link').addEventListener('click', () => { draft = empty(); render(); });
-document.getElementById('field-clear').addEventListener('click', e => { e.stopPropagation(); if (panel.hidden) committed = empty(); else draft = empty(); render(); });
+document.getElementById('field-clear').addEventListener('click', e => { e.stopPropagation(); dropKeyboard(); if (panel.hidden) committed = empty(); else draft = empty(); render(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
 document.addEventListener('click', e => { const path = e.composedPath(); if (!panel.hidden && !path.includes(panel) && !path.includes(document.getElementById('field'))) closePanel(); });
 document.getElementById('field').addEventListener('click', e => { if (e.target.closest('.chip button') || e.target.closest('#field-clear')) return; if (panel.hidden) openPanel(); });
-document.getElementById('sheet-clear').addEventListener('click', () => { draft = empty(); render(); });
+document.getElementById('sheet-clear').addEventListener('click', () => { dropKeyboard(); draft = empty(); render(); });
 const card = document.querySelector('section.card');
 const cardHome = document.createComment('card-home'); card.before(cardHome);
-function save(){ try { sessionStorage.setItem('kbs-open', JSON.stringify({same:openSame, areas:Object.entries(committed).map(([k,v]) => [k, v.whole, [...v.cities], [...v.smalls]])})); } catch (e) {} }
+const packAreas = st => Object.entries(st).map(([k,v]) => [k, v.whole, [...v.cities], [...v.smalls]]);
+function save(list){ try { sessionStorage.setItem('kbs-open', JSON.stringify({same:openSame, areas:packAreas(committed), list})); } catch (e) {} }
+function saveList(){ save(openSame && isSP() && !panel.hidden ? {q:document.getElementById('free-word').value, draft:packAreas(draft), top:document.getElementById('panel-body').scrollTop} : undefined); }
+function restoreList(l){
+  document.getElementById('free-word').value = l.q;
+  openPanel();
+  l.draft.forEach(([k, whole, cities, smalls]) => { if (draft[k]) draft[k] = {whole, cities:new Set(cities), smalls:new Set(smalls)}; });
+  render();
+  document.getElementById('panel-body').scrollTop = l.top;
+}
+window.addEventListener('pageshow', e => { if (e.persisted) save(); });
 function restore(){
   let d; try { d = JSON.parse(sessionStorage.getItem('kbs-open')); } catch (e) {}
   if (!d) return;
   d.areas.forEach(([k, whole, cities, smalls]) => { if (committed[k]) committed[k] = {whole, cities:new Set(cities), smalls:new Set(smalls)}; });
   draft = clone(committed); setOpen(d.same); render();
+  if (d.list && isSP()) restoreList(d.list);
 }
 function setOpen(same){
   openSame = same; save();
