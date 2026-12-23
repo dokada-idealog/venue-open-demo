@@ -567,8 +567,9 @@ function selectSuggestion(item){
   normalize(st, item.pref);
   committed = st; draft = clone(committed);
   input.value = '';
+  dropKeyboard();
   panel.hidden = true; render();
-  input.focus();
+  if (!isSP()) input.focus();
 }
 
 const empty = () => Object.fromEntries(PREFS.map(p => [p.id, {whole:false, cities:new Set(), smalls:new Set()}]));
@@ -724,7 +725,7 @@ function renderPanel(){
       markMatch(row.querySelector('.s-name'), m.name, q);
       row.querySelector('.s-pref').textContent = suggestNote(m);
       row.addEventListener('mousedown', e => e.preventDefault());
-      row.addEventListener('click', () => { saveList(); selectSuggestion(m); });
+      row.addEventListener('click', () => { if (m.kind === 'venue') saveList(); selectSuggestion(m); });
       body.appendChild(row);
     });
     const back = document.createElement('button'); back.type = 'button'; back.className = 'suggest-back'; back.textContent = 'エリアの一覧から選ぶ';
