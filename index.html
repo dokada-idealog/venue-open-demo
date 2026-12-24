@@ -340,16 +340,13 @@ a.suggest-row{color:inherit;text-decoration:none;box-sizing:border-box}
 .pg-tabs,#order-pane,.folds,.intro h1,#view-label,.seg[aria-labelledby="view-label"],.browser-bar{display:none!important}
 body{padding:0;margin:0}
 .wrap{max-width:none;width:auto;margin:0;padding:0;display:block}
-header.intro{display:block;position:sticky;top:0;z-index:50;background:#1d2730;padding:6px 24px}
-.compare{margin:0}#open-label{margin:0!important;color:#fff}
-.browser :is(.k-top,.k-head,.k-crumb,.k-hero,.k-main),header.intro{padding-left:max(24px,calc((100% - 1200px)/2))!important;padding-right:max(24px,calc((100% - 1200px)/2))!important}
+header.intro{display:none}
+.browser :is(.k-top,.k-head,.k-crumb,.k-hero,.k-main){padding-left:max(24px,calc((100% - 1200px)/2))!important;padding-right:max(24px,calc((100% - 1200px)/2))!important}
 .browser{border:0;border-radius:0;box-shadow:none}.browser-screen{border-radius:0}
 
 @media (max-width:720px){
 html,body{height:100%;overflow:hidden}
 .wrap{height:100dvh;display:flex;flex-direction:column;gap:0}
-header.intro{flex:none;padding:6px 12px!important}
-.compare{flex-wrap:nowrap}#open-label{font-size:11px;white-space:nowrap}.compare .seg button{font-size:12px;padding:7px 9px;white-space:nowrap}
 .sp-view .phone{flex:1;min-height:0;width:100%;height:auto;border:0;border-radius:0}
 .phone input{font-size:16px!important}
 }
@@ -368,11 +365,6 @@ header.intro{flex:none;padding:6px 12px!important}
       <div class="seg" role="group" aria-labelledby="view-label">
         <button type="button" id="view-pc" aria-pressed="true">PC</button>
         <button type="button" id="view-sp" aria-pressed="false">SP</button>
-      </div>
-      <span class="compare-label" id="open-label" style="margin-left:14px">会場名を押した時</span>
-      <div class="seg" role="group" aria-labelledby="open-label">
-        <button type="button" id="open-new" aria-pressed="true">別タブで開く</button>
-        <button type="button" id="open-same" aria-pressed="false">同じタブで開く</button>
       </div>
     </div>
   </header>
@@ -907,7 +899,7 @@ document.getElementById('scrim').addEventListener('click', closePanel);
 document.getElementById('free-word').addEventListener('input', () => { if (panel.hidden) openPanel(true); else renderPanel(); });
 document.getElementById('free-word').addEventListener('blur', syncKeyboard);
 let activeIdx = -1;
-let openSame = /CriOS/.test(navigator.userAgent);
+const openSame = /CriOS/.test(navigator.userAgent);
 function setActive(i){
   const rows = [...document.querySelectorAll('#panel-body .suggest-row')];
   rows.forEach(r => r.classList.remove('is-active'));
@@ -940,7 +932,7 @@ document.getElementById('sheet-clear').addEventListener('click', () => { dropKey
 const card = document.querySelector('section.card');
 const cardHome = document.createComment('card-home'); card.before(cardHome);
 const packAreas = st => Object.entries(st).map(([k,v]) => [k, v.whole, [...v.cities], [...v.smalls]]);
-function save(list){ try { sessionStorage.setItem('kbs-open', JSON.stringify({same:openSame, areas:packAreas(committed), list})); } catch (e) {} }
+function save(list){ try { sessionStorage.setItem('kbs-open', JSON.stringify({areas:packAreas(committed), list})); } catch (e) {} }
 function saveList(){ save(openSame && isSP() && !panel.hidden ? {q:document.getElementById('free-word').value, draft:packAreas(draft), top:document.getElementById('panel-body').scrollTop} : undefined); }
 function restoreList(l){
   document.getElementById('free-word').value = l.q;
@@ -955,14 +947,8 @@ function restore(){
   let d; try { d = JSON.parse(sessionStorage.getItem('kbs-open')); } catch (e) {}
   if (!d) return;
   d.areas.forEach(([k, whole, cities, smalls]) => { if (committed[k]) committed[k] = {whole, cities:new Set(cities), smalls:new Set(smalls)}; });
-  draft = clone(committed); setOpen(d.same); render();
+  draft = clone(committed); save(); render();
   if (d.list && isSP()) restoreList(d.list);
-}
-function setOpen(same){
-  openSame = same; save();
-  document.getElementById('open-new').setAttribute('aria-pressed', !same);
-  document.getElementById('open-same').setAttribute('aria-pressed', same);
-  if (!panel.hidden) renderPanel();
 }
 function showDetail(id){
   const v = VENUES.find(x => String(x.id) === id), on = !!v, was = document.body.classList.contains('show-det');
@@ -981,8 +967,6 @@ const venueInHash = () => (location.hash.match(/^#venue-(\d+)$/) || [])[1] || ''
 window.addEventListener('hashchange', () => showDetail(venueInHash()));
 ['back-pc','back-sp'].forEach(id => document.getElementById(id).addEventListener('click', e => { e.stopPropagation(); history.back(); }));
 ['det-pc','det-sp'].forEach(id => document.getElementById(id).addEventListener('click', e => e.stopPropagation()));
-document.getElementById('open-new').addEventListener('click', () => { setOpen(false); if (venueInHash()) history.back(); });
-document.getElementById('open-same').addEventListener('click', () => setOpen(true));
 function setView(v){
   if (!panel.hidden) closePanel();
   document.body.classList.toggle('sp-view', v === 'sp');
